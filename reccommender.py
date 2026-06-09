@@ -7,10 +7,12 @@ print("Model loaded Succesfully")
 coaches = [
     {"name": "Feel more confident", "description": "I want to feel more confident in communicating, deciding, or putting myself forward"},
     {"name": "Get clearer", "description": "I want to get clearer about my next step - personally or professionally"},
-    {"name": "Growth", "description": "Supports individuals in building new skills, gaining confidence, and accelerating professional growth"},
-    {"name": "Handle stress better", "description": "Helps with managing stress, anxiety and creating healthier work-life balance"},
-    {"name": "Manage distractions", "description": "Helps with focus, managing distractions and building better productivity habits"},
-    {"name": "Set realistic goals", "description": "Helps with setting achievable goals and building a clear action plan"},
+    {"name": "Growth", "description": "Supports individuals in building new skills, gaining confidence, and accelerating professional growth within their current role"},
+    {"name": "Handle stress better", "description": "I want to handle stress better and create healthier balance in my life"},
+    {"name": "Manage distractions", "description": "I want to manage distractions, set priorities, and stay focused on what truly matters"},
+    {"name": "Set realistic goals", "description": "I want to set realistic goals and actually follow through on them"},
+    {"name": "Workplace Challenge", "description": "Helps users navigate difficult situations at work such as conflict, pressure, or uncertainty with practical strategies"},
+    {"name": "Your AI Coach", "description": "Provides business coaching for anyone new to coaching or experienced as a coachee, expert in helping find their path and direction"},
 ]
 
 coach_description = [coach["description"]for coach in coaches]
@@ -31,7 +33,8 @@ best_match_index = np.argmax(similarities)
 
 top_3_indices = np.argsort(similarities)[::-1][:3]
 
-print("\nTop 3 coaches for you: ")
-for i,idx in enumerate(top_3_indices):
-    print(f"{i+1}. {coaches[idx]['name']}")
+print("\nTop 3 coaches for you:")
+for i, idx in enumerate(top_3_indices):
+    score = round(float(similarities[idx]) * 100, 1)
+    print(f"{i+1}. {coaches[idx]['name']} - {score}% match")
    
