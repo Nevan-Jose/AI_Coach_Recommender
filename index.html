@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CoachBridge – AI Coach Recommender</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f0f2f8;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    nav {
+      width: 100%;
+      background: white;
+      padding: 18px 40px;
+      display: flex;
+      align-items: center;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+    }
+
+    .logo {
+      font-size: 22px;
+      font-weight: 800;
+      color: #1a1a2e;
+      letter-spacing: -0.5px;
+    }
+
+    .logo span { color: #4f46e5; }
+
+    .hero {
+      text-align: center;
+      padding: 60px 20px 40px;
+      max-width: 640px;
+    }
+
+    .hero h1 {
+      font-size: 36px;
+      font-weight: 800;
+      color: #1a1a2e;
+      line-height: 1.2;
+      margin-bottom: 14px;
+    }
+
+    .hero p {
+      font-size: 17px;
+      color: #6b7280;
+      line-height: 1.6;
+    }
+
+    .card {
+      background: white;
+      border-radius: 20px;
+      padding: 36px;
+      width: 100%;
+      max-width: 640px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      margin-bottom: 30px;
+    }
+
+    .card label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 10px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    textarea {
+      flex: 1;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 15px;
+      color: #1a1a2e;
+      resize: none;
+      height: 80px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    textarea:focus { border-color: #4f46e5; }
+
+    textarea::placeholder { color: #9ca3af; }
+
+    button {
+      background: #1a1a2e;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 0 24px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      white-space: nowrap;
+    }
+
+    button:hover { background: #4f46e5; }
+    button:active { transform: scale(0.97); }
+
+    button:disabled { background: #9ca3af; cursor: not-allowed; }
+
+    .results { width: 100%; max-width: 640px; }
+
+    .results h2 {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1a1a2e;
+      margin-bottom: 14px;
+    }
+
+    .coach-card {
+      background: white;
+      border-radius: 16px;
+      padding: 22px 24px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .rank {
+      font-size: 22px;
+      font-weight: 800;
+      color: #4f46e5;
+      min-width: 32px;
+    }
+
+    .coach-info { flex: 1; }
+
+    .coach-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: #1a1a2e;
+      margin-bottom: 4px;
+    }
+
+    .coach-desc {
+      font-size: 13px;
+      color: #6b7280;
+    }
+
+    .score-wrap { text-align: right; }
+
+    .score {
+      font-size: 22px;
+      font-weight: 800;
+      color: #1a1a2e;
+    }
+
+    .score-label {
+      font-size: 11px;
+      color: #9ca3af;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .score-bar-wrap {
+      width: 100%;
+      background: #f0f2f8;
+      border-radius: 99px;
+      height: 6px;
+      margin-top: 10px;
+    }
+
+    .score-bar {
+      height: 6px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #4f46e5, #7c3aed);
+      transition: width 0.6s ease;
+    }
+
+    .no-match {
+      background: white;
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+      color: #6b7280;
+      font-size: 15px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+
+    .badge {
+      display: inline-block;
+      background: #eef2ff;
+      color: #4f46e5;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 99px;
+      margin-bottom: 8px;
+    }
+
+    .spinner {
+      display: none;
+      text-align: center;
+      padding: 30px;
+      color: #6b7280;
+      font-size: 15px;
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="logo">COACH<span>BRIDGE</span></div>
+  </nav>
+
+  <div class="hero">
+    <h1>Find your perfect coach</h1>
+    <p>Describe what you're going through in your own words. Our AI will match you to the right coaching focus instantly.</p>
+  </div>
+
+  <div class="card">
+    <label>What are you looking for help with?</label>
+    <div class="input-row">
+      <textarea id="userInput" placeholder="e.g. I feel overwhelmed at work and can't seem to focus..."></textarea>
+      <button id="submitBtn" onclick="getRecommendation()">Find Coach</button>
+    </div>
+  </div>
+
+  <div class="spinner" id="spinner">Analysing your input...</div>
+
+  <div class="results" id="results"></div>
+
+  <script>
+    async function getRecommendation() {
+      const input = document.getElementById('userInput').value.trim();
+      if (!input) return;
+
+      const btn = document.getElementById('submitBtn');
+      const spinner = document.getElementById('spinner');
+      const results = document.getElementById('results');
+
+      btn.disabled = true;
+      btn.textContent = 'Analysing...';
+      spinner.style.display = 'block';
+      results.innerHTML = '';
+
+      try {
+        const response = await fetch('/recommend', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ input })
+        });
+
+        const data = await response.json();
+
+        spinner.style.display = 'none';
+
+        if (data.message) {
+          results.innerHTML = `<div class="no-match">${data.message}</div>`;
+        } else {
+          let html = '<h2>Top matches for you</h2>';
+          data.recommendations.forEach((r, i) => {
+            html += `
+              <div class="coach-card">
+                <div class="rank">${i + 1}</div>
+                <div class="coach-info">
+                  <div class="badge">AI Coach</div>
+                  <div class="coach-name">${r.coach}</div>
+                  <div class="coach-desc">${r.description}</div>
+                  <div class="score-bar-wrap">
+                    <div class="score-bar" style="width: ${r.score}%"></div>
+                  </div>
+                </div>
+                <div class="score-wrap">
+                  <div class="score">${r.score}%</div>
+                  <div class="score-label">match</div>
+                </div>
+              </div>`;
+          });
+          results.innerHTML = html;
+        }
+      } catch (e) {
+        spinner.style.display = 'none';
+        results.innerHTML = '<div class="no-match">Something went wrong. Make sure the server is running.</div>';
+      }
+
+      btn.disabled = false;
+      btn.textContent = 'Find Coach';
+    }
+
+    document.getElementById('userInput').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        getRecommendation();
+      }
+    });
+  </script>
+
+</body>
+</html>
