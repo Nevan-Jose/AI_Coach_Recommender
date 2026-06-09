@@ -16,3 +16,8 @@ A semantic recommendation system that matches users to the right coaching focus 
 - numpy
 
 ## How to run
+
+pip install sentence-transformers numpy
+python reccommender.py
+
+Then type what you're looking for help with and get your top 3 coach matches :)
